@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telayha Roots Quiz</title>
+<style>
+:root{
+ --green:#4A5841;
+ --cream:#F8F6F1;
+ --tan:#D8C9AF;
+ --soft:#EFE7D8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--green);font-family:Georgia,serif;color:var(--cream);display:flex;justify-content:center;padding:30px}
+#quiz{max-width:720px;width:100%}
+.card{border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:34px}
+h1{text-align:center;font-size:2.3rem;font-weight:400}
+.intro{text-align:center;color:var(--soft);line-height:1.6;margin-bottom:24px}
+.progressbar{height:4px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:16px 0 28px}
+.fill{height:100%;width:20%;background:var(--tan);transition:.25s}
+.q{display:none}
+.q.active{display:block}
+h2{font-weight:400}
+label{display:block;padding:14px;border:1px solid rgba(255,255,255,.15);border-radius:16px;margin:10px 0;background:rgba(255,255,255,.05);cursor:pointer}
+label:hover{border-color:var(--tan);background:rgba(255,255,255,.1)}
+button,a.btn{background:var(--tan);color:var(--green);border:none;border-radius:999px;padding:14px 20px;text-decoration:none;display:inline-block;font-size:16px;cursor:pointer}
+.controls{display:flex;justify-content:space-between;margin-top:24px}
+.secondary{background:transparent;color:var(--cream);border:1px solid rgba(255,255,255,.2)}
+.result{display:none}
+.product{border:1px solid rgba(255,255,255,.15);padding:18px;border-radius:18px;margin:18px 0;background:rgba(255,255,255,.05)}
+small{color:var(--tan)}
+</style>
+</head>
+<body>
+<div id="quiz" class="card">
+<h1>Find Your Herbal Ritual</h1>
+<p class="intro">Not sure where to begin? We'll help you explore herbs that align with your goals, lifestyle, and daily routine.</p>
+<div id="count">Question 1 of 5</div>
+<div class="progressbar"><div id="fill" class="fill"></div></div>
+
+<form id="form">
+<div class="q active">
+<h2>Which best describes your daily routine?</h2>
+<label><input type="radio" name="q1" value="busy"> Busy and fast-paced</label>
+<label><input type="radio" name="q1" value="balanced"> Fairly balanced</label>
+<label><input type="radio" name="q1" value="slow"> I'm trying to slow down and be more intentional</label>
+<label><input type="radio" name="q1" value="varied"> Every day looks different</label>
+</div>
+
+<div class="q">
+<h2>How's your energy?</h2>
+<label><input type="radio" name="q2" value="slumps"> I have afternoon slumps</label>
+<label><input type="radio" name="q2" value="wired"> Tired and wired</label>
+<label><input type="radio" name="q2" value="tired"> I'm tired most days</label>
+<label><input type="radio" name="q2" value="refreshed"> I wake up refreshed</label>
+</div>
+
+<div class="q">
+<h2>How's your stress level?</h2>
+<label><input type="radio" name="q3" value="calm"> Calm most days</label>
+<label><input type="radio" name="q3" value="edge"> I feel on edge</label>
+<label><input type="radio" name="q3" value="stressed"> Everything stresses me out</label>
+</div>
+
+<div class="q">
+<h2>How's your mood?</h2>
+<label><input type="radio" name="q4" value="positive"> Generally positive</label>
+<label><input type="radio" name="q4" value="updown"> Up and down lately</label>
+<label><input type="radio" name="q4" value="overwhelmed"> I've been feeling overwhelmed and emotionally drained</label>
+</div>
+
+<div class="q">
+<h2>What's your biggest wellness goal right now?</h2>
+<label><input type="radio" name="q5" value="energized"> Feel more energized</label>
+<label><input type="radio" name="q5" value="calmer"> Feel calmer</label>
+<label><input type="radio" name="q5" value="focus"> Improve my focus</label>
+<label><input type="radio" name="q5" value="nourishment"> Support my body with daily nourishment</label>
+</div>
+
+<div class="controls">
+<button type="button" id="back" class="secondary">Back</button>
+<button type="button" id="next">Next</button>
+</div>
+</form>
+
+<div id="result" class="result">
+<h2>Your Suggested Herbal Ritual</h2>
+<div id="cards"></div>
+</div>
+</div>
+
+<script>
+const products={
+radiant:["Radiant Mind Tincture","https://www.telayharoots.com/product-page/radiant-mind-tincture","For focus and mental clarity."],
+mineral:["Mineral Tonic Tea","https://www.telayharoots.com/product-page/mineral-tonic","For daily nourishment and energy."],
+magnesium:["Topical Magnesium","https://www.telayharoots.com/product-page/topical-magnesium","For recovery, stress and evening rituals."],
+calmTincture:["Calm Tonic Tincture","https://www.telayharoots.com/product-page/nervous-system-tincture","For busy seasons and overwhelm."],
+calmTea:["Calm Tonic Tea","https://www.telayharoots.com/product-page/the-calm-tonic","For calm evenings and slowing down."]
+};
+const map={
+busy:["radiant","calmTincture","calmTea"],balanced:["mineral"],slow:["calmTea","magnesium"],varied:["mineral"],
+slumps:["mineral"],wired:["radiant","calmTincture"],tired:["mineral"],refreshed:[],
+calm:[],edge:["magnesium","calmTincture"],stressed:["magnesium","calmTea","calmTincture"],
+positive:[],updown:["calmTea","calmTincture"],overwhelmed:["magnesium","calmTea","calmTincture"],
+energized:["mineral"],calmer:["calmTea","calmTincture","magnesium"],focus:["radiant"],nourishment:["mineral","magnesium"]
+};
+const qs=[...document.querySelectorAll('.q')];let i=0;
+const fill=document.getElementById('fill'),count=document.getElementById('count');
+function show(){qs.forEach(q=>q.classList.remove('active'));qs[i].classList.add('active');count.textContent=`Question ${i+1} of 5`;fill.style.width=((i+1)/5*100)+'%';document.getElementById('back').style.visibility=i?'visible':'hidden';document.getElementById('next').textContent=i===4?'See My Ritual':'Next';}
+show();
+document.getElementById('back').onclick=()=>{if(i){i--;show();}};
+document.getElementById('next').onclick=()=>{
+let checked=qs[i].querySelector('input:checked');if(!checked){alert('Please choose an answer.');return;}
+if(i<4){i++;show();return;}
+let scores={radiant:0,mineral:0,magnesium:0,calmTincture:0,calmTea:0};
+new FormData(document.getElementById('form')).forEach(v=>(map[v]||[]).forEach(p=>scores[p]++));
+let top=Object.entries(scores).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0).slice(0,3);
+document.getElementById('form').style.display='none';
+let cards=document.getElementById('cards');
+cards.innerHTML='';
+top.forEach((t,idx)=>{
+let p=products[t[0]];
+cards.innerHTML+=`<div class="product"><small>${idx===0?'Primary Starting Point':'You Might Also Enjoy'}</small><h3>${p[0]}</h3><p>${p[2]}</p><a class="btn" href="${p[1]}" target="_blank">Explore ${p[0]}</a></div>`;
+});
+document.getElementById('result').style.display='block';
+};
+</script>
+</body>
+</html>
